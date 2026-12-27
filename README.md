@@ -35,4 +35,8 @@ Add it to `versions` in `curation.json`, run with `--review`, rule on any patter
 
 Reads the JSON Schema only; rules that live only in the text are not covered. ODCS says the text is the standard.
 
-Field descriptions in `data/odcs.js` are quoted from ODCS, Copyright The Bitol Contributors, Apache License 2.0.
+## Licenses
+
+Code, scripts, and the HTML/JS page are [MIT](LICENSE). Written documentation is [CC BY 4.0](LICENSE-DOCS).
+Field descriptions in `data/odcs.js` are quoted from ODCS, Copyright The Bitol Contributors,
+[Apache License 2.0](LICENSE-ODCS). See [LICENSE-NOTES.md](LICENSE-NOTES.md).
