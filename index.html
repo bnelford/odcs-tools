@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODCS change map</title>
+<meta name="claude:search" content="Change map and field history for the Open Data Contract Standard (ODCS), versions 2.2.1 to 3.2.0. Pick two versions to see which fields can break an existing data contract, trace any field through its renames, and see what changed in a published schema after release. Black header with lime bars over a light, searchable table. Also a schema diff, migration guide, or version compare tool.">
+<style>
+/* Tokens from the bf design system (github.com/bnelford/bf-design-system, MIT). */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbfa,#1a1b1e);--fg:light-dark(#18181b,#e8e8e6);--fg2:light-dark(#55555c,#a3a3a8);--card:light-dark(#fff,#26272b);--line:light-dark(#0000001a,#ffffff1f);--alt:light-dark(#f2f2ef,#202125);
+--acc:light-dark(#3b6a00,#c5f24a);--signal:#c5f24a;
+--ok:light-dark(#1c6e48,#5fd39b);--okb:light-dark(#e2f3e9,#203730);--warn:light-dark(#7f5600,#f0b443);--warnb:light-dark(#fbf0d6,#3f331e);--bad:light-dark(#ac2f26,#ff8a7d);--badb:light-dark(#fbe4e1,#402627);--info:light-dark(#2f5fb0,#8fb4ff);--infob:light-dark(#e6edf9,#253146);--neu:light-dark(#55555c,#a3a3a8);--neub:light-dark(#ececea,#37383c);
+--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+a{color:var(--acc);text-underline-offset:.18em}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.dark{background:#0a0a0b;color:#f5f5f4;color-scheme:dark}
+.note{background:#121316;color:#a3a3a8;font-size:13px;padding-block:9px;text-align:center}.note b{color:#f5f5f4}
+.hero{padding-block:36px 0}
+h1{font-size:clamp(2.1rem,5vw,3.25rem);line-height:1.04;letter-spacing:-.04em;margin:0;text-wrap:balance}
+.lede{font-size:1.125rem;color:#a3a3a8;max-width:62ch;margin:14px 0 0}.lede b{color:#f5f5f4}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:30px;align-items:end}
+.steps button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;height:190px;text-align:left}
+.steps b{font-size:clamp(1.3rem,3.4vw,2.1rem);line-height:1.1;letter-spacing:-.03em}
+.steps i{display:block;background:#55555c;border-radius:6px 6px 0 0;min-height:3px;margin-top:6px}
+.steps button:hover i{background:#a3a3a8}.steps [aria-pressed=true] i{background:var(--signal)}.steps [aria-pressed=true] b{color:var(--signal)}
+.axis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;font-size:13px;color:#a3a3a8;padding:8px 0 16px;border-top:1px solid #ffffff1f}
+nav{border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+nav .w{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:var(--fg2);text-decoration:none;font-weight:600;font-size:15px;padding:13px 0 11px;border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--fg);border-color:var(--acc)}
+main{padding-block:24px 56px;min-height:60vh}
+h2{font-size:1.6rem;letter-spacing:-.025em;line-height:1.15;margin:0 0 6px}h3{font-size:1rem;margin:26px 0 8px}
+.sub{color:var(--fg2);margin:0 0 18px;max-width:75ch}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}
+label{font-size:13px;font-weight:600;color:var(--fg2);display:grid;gap:4px}.grow{flex:1 1 240px}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line);width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips button,.act{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 15px;border:0;border-radius:99px;background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.chips [aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.box{background:var(--card);border-radius:10px;box-shadow:inset 0 0 0 1px var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,5fr) 108px minmax(0,6fr);gap:4px 16px;padding:11px 16px;border-top:1px solid var(--line);align-items:start}
+.row:first-child{border-top:0}
+.p{font:14px/1.5 var(--mono);overflow-wrap:break-word;letter-spacing:0;color:var(--fg);text-decoration:none}a.p:hover{text-decoration:underline}
+.p s{text-decoration:none;font:600 13px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--infob);color:var(--info);border-radius:5px;padding:1px 6px;margin:0 2px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap;background:var(--neub);color:var(--neu)}
+.tighter,.renamed,.removed,.newreq,.T{background:var(--badb);color:var(--bad)}.new,.looser,.L{background:var(--okb);color:var(--ok)}.deprecated,.review,.D,.U{background:var(--warnb);color:var(--warn)}
+.x{font-size:15px;overflow-wrap:anywhere}.x div+div{margin-top:3px}.x small{display:block;font-size:13px;color:var(--fg2)}
+.x em{font-style:normal;background:var(--warnb);color:var(--warn);border-radius:6px;padding:3px 8px;display:inline-block;margin-top:4px;font-size:14px}
+.grid{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-top:1px solid var(--line);text-align:center}thead th{border:0;font-size:13px;color:var(--fg2)}th:first-child,td:first-child{text-align:left;padding-left:16px;width:52%}
+.m{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--neu);opacity:.35}.m.n{background:var(--ok);opacity:1}.m.b{background:var(--bad);opacity:1}.m.l{background:var(--info);opacity:1}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--fg2);margin:0 0 12px}.key span{display:flex;gap:7px;align-items:center}
+.tl{padding:20px 20px 4px}.st{border-left:2px solid var(--line);padding:0 0 22px 20px;position:relative}.st:last-child{border-color:transparent}
+.st::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--neu)}.st.brk::before{background:var(--bad)}.st.ok::before{background:var(--ok)}
+.st h4{margin:0 0 4px;font-size:17px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.st h4 small{font-weight:400;color:var(--fg2);font-size:14px}
+.txt{background:var(--alt);border-radius:8px;padding:10px 12px;margin-top:8px;max-width:80ch;font-size:15px}ins{background:var(--okb);color:var(--ok);text-decoration:none;font-weight:600}del{background:var(--badb);color:var(--bad)}
+details{margin-top:6px}summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--acc);min-height:32px;display:flex;align-items:center}details .p{display:block}
+.empty{padding:26px 18px;color:var(--fg2)}.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}.facts div{padding:16px 18px}.facts b{display:block;font-size:1.05rem;line-height:1.25;margin-bottom:5px}.facts p{margin:0;font-size:15px;color:var(--fg2)}
+footer{padding-block:26px 40px;font-size:14px;color:#a3a3a8}footer a{color:var(--signal)}footer p{margin:0 0 10px;max-width:90ch}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.steps button{height:130px}.steps,.axis{gap:5px}.axis{font-size:13px;line-height:1.25}table{table-layout:fixed}thead th{letter-spacing:-.06em;font-weight:500}th:first-child,td:first-child{width:33%;padding-left:10px}th,td{padding:7px 2px}}
+</style>
+</head>
+<body>
+<aside class="note dark"><div class="w"><b>Unofficial prototype by Beau Nelford.</b> Not a Bitol or Linux Foundation publication. Where this page and the standard disagree, the standard is right.</div></aside>
+<header class="dark"><div class="w hero">
+<h1>What breaks when you upgrade a data contract</h1>
+<p class="lede">Fields in the Open Data Contract Standard that <b>can fail an existing contract</b> at each release. Pick a step to see them.</p>
+<div class="steps" id="steps"></div><div class="axis" id="axis"></div>
+</div></header>
+<nav aria-label="Views"><div class="w"><a href="#upgrade">Upgrade map</a><a href="#history">Field history</a><a href="#silent">Changes after release</a></div></nav>
+<main><div class="w" id="app"><p>Loading the field data…</p></div></main>
+<footer class="dark"><div class="w">
+<p>Built from the JSON Schema at each release tag of <a href="https://github.com/bitol-io/open-data-contract-standard">bitol-io/open-data-contract-standard</a> <span id="commit"></span>. Field descriptions are quoted from ODCS, Copyright The Bitol Contributors, Apache License 2.0.</p>
+<p>“Can break” means a contract that used the field in the old version may fail the new version’s JSON Schema. The project’s changelog notes that the standard is the text, not the schema, so some rules live only in the text and are not shown here. Release dates follow the changelog.</p>
+<p>Renames at v3.0.0 are matched by hand from the changelog. Blocks reused across a contract, such as customProperties and quality, are listed once.</p>
+</div></footer>
+<script src="data/odcs.js"></script>
+<script>
+{
+const D=window.ODCS,$=i=>document.getElementById(i),V=D.versions.map(v=>v.v),app=$('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const NAME={tighter:'Stricter',renamed:'Renamed',removed:'Removed',newreq:'New, required',new:'New',looser:'Looser',deprecated:'Deprecated',review:'Unsettled',note:'Note',reworded:'Reworded'};
+const EFF={T:'Stricter',L:'Looser',D:'Deprecated',N:'Note',U:'Unsettled',W:'Reworded'};
+const ORDER=['Fundamentals','Schema: objects','Schema: properties','Data quality','Shared blocks','Servers','Team and roles','Service levels','Support and price'];
+const byKey=new Map(D.fields.map((f,i)=>[f.k,i]));
+D.fields.forEach((f,i)=>Object.values(f.by).forEach(b=>b.p&&!byKey.has(b.p)&&byKey.set(b.p,i)));
+const path=k=>k?esc(k).replace(/\./g,'.<wbr>').replace(/([a-z])([A-Z])/g,'$1<wbr>$2').replace(/\{(.*?)\}/g,(_,l)=>`<s>${l}</s>`).replace(' (shared block)',' <s>shared block</s>'):'Whole contract';
+const slug=k=>'f-'+(k||'contract').replace(/\[\]/g,'-each').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const bySlug=new Map(D.fields.map((f,i)=>[slug(f.k),i]));
+const link=(k,shown=k)=>{const i=byKey.get(k);return i==null?`<span class="p">${path(shown)}</span>`:`<a class="p" href="#${slug(D.fields[i].k)}">${path(shown)}</a>`};
+const S={from:V[4],to:V[5],q:'',f:'break',hq:'',hs:''};
+try{Object.assign(S,JSON.parse(sessionStorage.odcs||'{}'))}catch{}
+const save=()=>{try{sessionStorage.odcs=JSON.stringify(S)}catch{}};
+const rows=(a,b)=>D.pairs[a+'>'+b]||{};
+const breaks=(a,b)=>Object.values(rows(a,b)).filter(r=>r.b).length;
+const what=(x,note)=>x.filter(c=>c[0]!='W'||x.length==1).map(c=>`<div>${esc(c[1])}${c[2]?`<small>${esc(c[2])}</small>`:''}</div>`).join('')+(note?`<em>${esc(note)}</em>`:'');
+const crosses=(a,b)=>V.indexOf(a)<V.indexOf('3.0.0')&&V.indexOf(b)>=V.indexOf('3.0.0');
+
+function hero(){
+  const n=V.slice(1).map((b,i)=>breaks(V[i],b)),max=Math.max(...n);
+  $('steps').innerHTML=n.map((x,i)=>`<button data-i="${i}" aria-pressed="${S.from==V[i]&&S.to==V[i+1]}" aria-label="${x} fields can break from ${V[i]} to ${V[i+1]}"><b>${x}</b><i style="height:${x/max*72}%"></i></button>`).join('');
+  $('axis').innerHTML=n.map((_,i)=>`<span>${V[i]} to ${V[i+1]}</span>`).join('');
+}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.from=V[+b.dataset.i];S.to=V[+b.dataset.i+1];S.f=breaks(S.from,S.to)?'break':'all';S.q='';save();if(location.hash!='#upgrade')location.hash='upgrade';else draw()};
+
+const FILT={break:['Can break',r=>r.b],new:['New',r=>r.c=='new'||r.c=='newreq'],looser:['Looser',r=>r.c=='looser'],deprecated:['Deprecated',r=>r.x.some(c=>c[0]=='D')],all:['All changes',()=>1]};
+function upgrade(){
+  const all=Object.entries(rows(S.from,S.to));
+  const opt=(list,s)=>list.map(v=>`<option${v==s?' selected':''}>${v}</option>`).join('');
+  const n=breaks(S.from,S.to);
+  app.innerHTML=`<h2>ODCS ${S.from} to ${S.to}</h2>
+  <p class="sub">${n?`${n} ${n==1?'field':'fields'} can fail an existing contract.`:'Nothing here can fail an existing contract. Every change adds something, loosens a rule, or edits the wording.'} ${all.length} ${all.length==1?'field':'fields'} changed in all.</p>
+  <div class="ctl"><label>From<select id="from">${opt(V.slice(0,-1),S.from)}</select></label><label>To<select id="to">${opt(V.filter(v=>V.indexOf(v)>V.indexOf(S.from)),S.to)}</select></label><label class="grow">Find a field<input id="q" type="search" placeholder="primaryKey, Athena, required…" autocomplete="off" value="${esc(S.q)}"></label></div>
+  <div class="chips" id="chips">${Object.entries(FILT).map(([k,[t,f]])=>`<button data-f="${k}" aria-pressed="${S.f==k}">${t} ${all.filter(r=>f(r[1])).length}</button>`).join('')}</div><div id="list"></div>`;
+  const list=()=>{
+    const q=S.q.toLowerCase(),g={};
+    all.filter(([k,r])=>FILT[S.f][1](r)&&(!q||(k+' '+(r.was||'')+' '+r.x.map(c=>c[1]).join(' ')).toLowerCase().includes(q))).forEach(([k,r])=>{const s=D.fields[byKey.get(k)]?.s||'Fundamentals';(g[s]??=[]).push([k,r])});
+    $('list').innerHTML=ORDER.filter(s=>g[s]).map(s=>`<h3>${s} (${g[s].length})</h3><div class="box">${g[s].map(([k,r])=>`<div class="row"><div>${link(k)}</div><div><span class="tag ${r.c}">${NAME[r.c]}</span></div><div class="x">${what(r.x,crosses(S.from,S.to)&&r.c=='renamed'&&D.notes[k])}</div></div>`).join('')}</div>`).join('')||`<div class="box empty">No fields match. Clear the search or choose All changes.</div>`;
+  };
+  list();
+  $('from').onchange=e=>{S.from=e.target.value;if(V.indexOf(S.to)<=V.indexOf(S.from))S.to=V[V.indexOf(S.from)+1];fix()};
+  $('to').onchange=e=>{S.to=e.target.value;fix()};
+  $('q').oninput=e=>{S.q=e.target.value;save();list()};
+  $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.f=b.dataset.f;save();[...$('chips').children].forEach(c=>c.setAttribute('aria-pressed',c==b));list()};
+}
+function fix(){if(S.f=='break'&&!breaks(S.from,S.to))S.f='all';save();draw()}
+
+// What happened to field f on arriving at version i: null when nothing did.
+function step(f,i){
+  const v=V[i],now=f.by[v],old=i&&f.by[V[i-1]];
+  if(!i)return now?{c:'first',x:[]}:null;
+  const r=rows(V[i-1],v);
+  if(now)return r[now.p||f.k]||null;
+  return old?r[old.p||f.k]||{c:'removed',x:[]}:null;
+}
+function mark(f,i){
+  const s=step(f,i),v=V[i];
+  if(!f.by[v])return s?['b','Removed']:['',''];
+  if(!s||s.c=='first')return['s','Present, no change'];
+  if(s.c=='new'||s.c=='newreq')return['n',NAME[s.c]];
+  return s.b?['b',NAME[s.c]]:['l',NAME[s.c]];
+}
+function history(){
+  app.innerHTML=`<h2>Every field, version by version</h2><p class="sub">Open a field to see its rules and wording at each release. Fields renamed at 3.0.0 stay on one row.</p>
+  <div class="ctl"><label class="grow">Find a field<input id="hq" type="search" autocomplete="off" placeholder="isNullable, quality, Postgres…" value="${esc(S.hq)}"></label><label>Section<select id="hs"><option value="">All sections</option>${ORDER.map(s=>`<option${s==S.hs?' selected':''}>${s}</option>`).join('')}</select></label></div>
+  <div class="key"><span><i class="m n"></i>New</span><span><i class="m b"></i>Can break</span><span><i class="m l"></i>Other change</span><span><i class="m"></i>No change</span></div><div class="box grid" id="tab"></div>`;
+  const list=()=>{
+    const q=S.hq.toLowerCase(),fs=D.fields.filter(f=>(!S.hs||f.s==S.hs)&&(!q||(f.k+Object.values(f.by).map(b=>b.p||'').join(' ')).toLowerCase().includes(q)));
+    $('tab').innerHTML=fs.length?`<table><thead><tr><th>${fs.length} ${fs.length==1?'field':'fields'}</th>${V.map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${fs.map(f=>`<tr><td>${link(f.k)}</td>${V.map((v,i)=>{const[m,t]=mark(f,i);return`<td>${t?`<i class="m ${m}" role="img" aria-label="${t}" title="${v}: ${t}"></i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`:`<div class="empty">No fields match.</div>`;
+  };
+  list();
+  $('hq').oninput=e=>{S.hq=e.target.value;save();list()};$('hs').onchange=e=>{S.hs=e.target.value;save();list()};
+}
+function words(a,b){
+  const A=a.split(/(\s+)/),B=b.split(/(\s+)/),n=A.length,m=B.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]==B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,o='';
+  while(i<n||j<m){if(i<n&&j<m&&A[i]==B[j]){o+=esc(A[i++]);j++}else if(i<n&&(j>=m||L[i+1][j]>=L[i][j+1]))o+=`<del>${esc(A[i++])}</del>`;else o+=`<ins>${esc(B[j++])}</ins>`}
+  return o;
+}
+function field(f){
+  let last='',body='';
+  V.forEach((v,i)=>{
+    const s=step(f,i),b=f.by[v];if(!s)return;
+    const t=b?D.texts[b.d]:'';
+    const head=s.c=='first'?'In the first version covered':NAME[s.c];
+    const text=t&&t!=last?`<div class="txt">${last&&s.c!='new'?words(last,t):esc(t)}</div>`:'';
+    body+=`<div class="st ${s.b?'brk':s.c=='new'?'ok':''}"><h4>${v}<small>${D.versions[i].date}</small><span class="tag ${s.c}">${head}</span></h4><div class="x">${what(s.x,s.c=='renamed'&&D.notes[f.k])}</div>${b&&(b.t!='any')?`<div class="x"><small>Type: ${esc(b.t)}${b.r?', required':''}${b.x?', deprecated':''}</small></div>`:''}${text}</div>`;
+    if(t)last=t;
+  });
+  const old=[...new Set(Object.values(f.by).map(b=>b.p).filter(Boolean))];
+  const late=D.drift.flatMap(d=>d.changes.filter(c=>c.f.includes(f.k)).map(c=>`<div class="row"><div>v${d.v} schema, ${d.date}</div><div><span class="tag ${c.c[0]}">${EFF[c.c[0]]}</span></div><div class="x">${what([c.c])}</div></div>`));
+  app.innerHTML=`<p style="margin:0 0 12px"><a href="#history">All fields</a></p><h2 style="overflow-wrap:anywhere">${path(f.k)}</h2><p class="sub">${f.s}${old.length?`. Earlier path: <span class="p">${old.map(path).join(', ')}</span>`:''}. Releases with no change are left out.</p><div class="box tl">${body}</div>${late.length?`<h3>Changed after release</h3><div class="box">${late.join('')}</div>`:''}`;
+}
+function silent(){
+  app.innerHTML=`<h2>The same version number, different rules</h2><p class="sub">ODCS keeps correcting a version’s schema file after release and publishes a dated copy each time. Its schema README calls these “silent updates”. A contract can pass one copy of v3.1.0 and fail another.</p>
+  <div class="facts"><div class="box"><b>Server fields stopped being required for two months</b><p>The v3.1.0 file dated 2025-12-29 made 70 server fields optional. The 2026-02-25 file made them required again.</p></div><div class="box"><b>Checks with a range used to fail</b><p>“More than 0 and less than 100” in one quality check failed v3.1.0 and v3.2.0 at release. It has passed since 2026-10-29.</p></div><div class="box"><b>Ids with colons used to fail</b><p>An id such as fdir:ISU:TAD failed v3.1.0 at release. It has passed since 2026-09-08.</p></div></div>
+  <p class="sub">To get the same result every time, validate against a dated file, not the plain v3.1.0 one.</p>
+  ${[...new Set(D.drift.map(d=>d.v))].map(v=>`<h3>v${v}, released ${D.versions.find(x=>x.v==v).date}</h3><div class="box tl">${D.drift.filter(d=>d.v==v).map(d=>`<div class="st ${d.changes.some(c=>c.c[0]=='T')?'brk':d.changes.some(c=>c.c[0]=='L')?'ok':''}"><h4>${d.date}</h4>${d.changes.map(c=>`<div class="x" style="margin-top:6px"><span class="tag ${c.c[0]}">${EFF[c.c[0]]}</span> ${what([c.c])}<details${c.f.length<3?' open':''}><summary>${c.f.length} ${c.f.length==1?'field':'fields'}</summary>${c.f.map(k=>link(k)).join('')}</details></div>`).join('')||'<div class="x">No field-level change.</div>'}</div>`).join('')}</div>`).join('')}`;
+}
+function draw(){
+  hero();
+  const h=location.hash.slice(1),i=bySlug.get(h),view=i!=null?'history':['history','silent'].includes(h)?h:'upgrade';
+  document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  i!=null?field(D.fields[i]):{upgrade,history,silent}[view]();
+}
+addEventListener('hashchange',()=>{draw();const n=document.querySelector('nav');if(scrollY>n.offsetTop)scrollTo(0,document.querySelector('header').offsetHeight+document.querySelector('.note').offsetHeight)});
+$('commit').textContent=`(commit ${D.commit.replace(' ',', ')})`;
+draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "versions": [
+    {"v": "2.2.1", "date": "2023-12-18", "file": "schema/odcs-json-schema.json"},
+    {"v": "2.2.2", "date": "2024-05-23", "file": "schema/odcs-json-schema.json"},
+    {"v": "3.0.0", "date": "2024-10-21", "file": "schema/odcs-json-schema-v3.0.0.json"},
+    {"v": "3.0.1", "date": "2024-12-22", "file": "schema/odcs-json-schema-v3.0.1.json"},
+    {"v": "3.0.2", "date": "2025-03-31", "file": "schema/odcs-json-schema-v3.0.2.json"},
+    {"v": "3.1.0", "date": "2025-12-08", "file": "schema/odcs-json-schema-v3.1.0.json"},
+    {"v": "3.2.0", "date": "2026-09-08", "file": "schema/odcs-json-schema-v3.2.0.json"}
+  ],
+  "renames": {
+    "at": "3.0.0",
+    "source": "CHANGELOG.md, v3.0.0",
+    "prefixes": [["dataset[].columns[]", "schema[].properties[]"], ["dataset[]", "schema[]"], ["stakeholders[]", "team[]"]],
+    "fields": {
+      "uuid": "id",
+      "quantumName": "dataProduct",
+      "datasetDomain": "domain",
+      "dataset": "schema",
+      "dataset[].table": "schema[].name",
+      "dataset[].columns": "schema[].properties",
+      "dataset[].dataGranularity": "schema[].dataGranularityDescription",
+      "dataset[].columns[].column": "schema[].properties[].name",
+      "dataset[].columns[].encryptedColumnName": "schema[].properties[].encryptedName",
+      "dataset[].columns[].partitionStatus": "schema[].properties[].partitioned",
+      "dataset[].columns[].sampleValues": "schema[].properties[].examples",
+      "dataset[].columns[].isNullable": "schema[].properties[].required",
+      "dataset[].columns[].isUnique": "schema[].properties[].unique",
+      "dataset[].columns[].isPrimaryKey": "schema[].properties[].primaryKey",
+      "dataset[].columns[].criticalDataElementStatus": "schema[].properties[].criticalDataElement",
+      "dataset[].columns[].transformSourceTables": "schema[].properties[].transformSourceObjects",
+      "stakeholders": "team",
+      "slaDefaultColumn": "slaDefaultElement",
+      "slaProperties[].column": "slaProperties[].element",
+      "quality[].scheduleCronExpression": "quality[].schedule"
+    },
+    "notes": {
+      "schema[].properties[].required": "Check this one by hand. The name now says the opposite, but the description still says the field \"may contain Null values\", as isNullable did. Copying the value across may flip your rule.",
+      "schema[].name": "The changelog does not call this a rename: table is no longer supported, \"if needed, consider using name\".",
+      "quality[].schedule": "One field becomes two: the expression goes in schedule, and scheduler: cron names the format."
+    }
+  },
+  "pattern_rulings": [
+    {"def": "StableId", "effect": "looser", "reason": "The v3.2.0 changelog says the new id pattern is strictly wider, and that it was also applied to the rolling v3.1.0 schema."},
+    {"def": "FullyQualifiedReference", "effect": "looser", "reason": "The v3.2.0 changelog says references built from the wider ids now validate."},
+    {"def": "ShorthandReference", "effect": "looser", "reason": "Our reading of the two patterns: names may now contain hyphens, and more than one dot is allowed. Every string that matched before still matches."}
+  ]
+}
