@@ -98,7 +98,7 @@ try{Object.assign(S,JSON.parse(sessionStorage.odcs||'{}'))}catch{}
 const save=()=>{try{sessionStorage.odcs=JSON.stringify(S)}catch{}};
 const rows=(a,b)=>D.pairs[a+'>'+b]||{};
 const breaks=(a,b)=>Object.values(rows(a,b)).filter(r=>r.b).length;
-const what=(x,note)=>x.filter(c=>c[0]!='W'||x.length==1).map(c=>`<div>${esc(c[1])}${c[2]?`<small>${esc(c[2])}</small>`:''}</div>`).join('')+(note?`<em>${esc(note)}</em>`:'');
+const what=(x,note)=>x.filter(c=>c[0]!='W'||x.length==1).map(c=>`<div>${esc(c[1])}${c[2]?`<small>${esc(c[2])}</small>`:''}</div>`).join('')+(note?`<em>${esc(note).replace(/https:\/\/github\.com\/\S+\/issues\/(\d+)/,'<a href="$&">issue $1</a>')}</em>`:'');
 const crosses=(a,b)=>V.indexOf(a)<V.indexOf('3.0.0')&&V.indexOf(b)>=V.indexOf('3.0.0');
 
 function hero(){

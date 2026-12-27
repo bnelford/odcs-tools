@@ -35,7 +35,7 @@
       "quality[].scheduleCronExpression": "quality[].schedule"
     },
     "notes": {
-      "schema[].properties[].required": "Check this one by hand. The name now says the opposite, but the description still says the field \"may contain Null values\", as isNullable did. Copying the value across may flip your rule.",
+      "schema[].properties[].required": "Check this one by hand. The name now says the opposite, but the description still says the field \"may contain Null values\", as isNullable did. Copying the value across may flip your rule. Reported to ODCS: https://github.com/bitol-io/open-data-contract-standard/issues/392",
       "schema[].name": "The changelog does not call this a rename: table is no longer supported, \"if needed, consider using name\".",
       "quality[].schedule": "One field becomes two: the expression goes in schedule, and scheduler: cron names the format."
     }
